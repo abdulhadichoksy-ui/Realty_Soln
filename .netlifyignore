@@ -1,0 +1,17 @@
+# Exclude Firebase Functions directory (not Netlify Functions)
+functions/
+
+# Exclude service account keys
+**/service-account-key*.json
+
+# Exclude environment files
+**/.env
+**/.env.local
+
+# Exclude build artifacts
+build/
+.dart_tool/
+
+# Exclude IDE files
+.idea/
+*.iml

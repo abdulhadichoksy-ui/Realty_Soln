@@ -1,0 +1,15 @@
+[build]
+  # Publish from root directory (current Netlify configuration)
+  publish = "."
+  
+  # Ignore the Firebase Functions directory during build
+  ignore = "functions/**"
+
+[build.environment]
+  # Disable secrets scanning for false positives if needed
+  # Only enable this if you've confirmed there are no real secrets
+  # SECRETS_SCAN_SMART_DETECTION_ENABLED = "false"
+
+# Additional processing configuration
+[build.processing]
+  skip_processing = false

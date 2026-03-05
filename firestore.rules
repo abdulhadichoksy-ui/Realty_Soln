@@ -1,0 +1,114 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Users collection
+    match /users/{userId} {
+      allow read, write: if isAuthenticated();
+      
+      // User Notifications Subcollection
+      match /notifications/{notificationId} {
+        allow read: if isAuthenticated() && request.auth.uid == userId;
+        allow write: if isAuthenticated();
+      }
+    }
+
+    // Properties
+    match /properties/{propertyId} {
+      allow read, write: if isAuthenticated();
+    }
+
+    // Maintenance Tickets (old collection name)
+    match /maintenance_tickets/{ticketId} {
+      allow read, write: if isAuthenticated();
+      
+      // Bids Subcollection
+      match /bids/{bidId} {
+        allow read, write: if isAuthenticated();
+      }
+    }
+    
+    // Issues (new collection name)
+    match /issues/{issueId} {
+      allow read, write: if isAuthenticated();
+    }
+    
+    // Bids (top-level collection)
+    match /bids/{bidId} {
+      allow read, write: if isAuthenticated();
+    }
+    
+    // Payment Transactions
+    match /transactions/{transactionId} {
+      allow read, write: if isAuthenticated();
+    }
+    
+    // Renewal Notices
+    match /renewalNotices/{noticeId} {
+      allow read, write: if isAuthenticated();
+    }
+    
+    // Documents
+    match /documents/{docId} {
+      allow read, write: if isAuthenticated();
+    }
+    
+    // History Events
+    match /historyEvents/{eventId} {
+      allow read, write: if isAuthenticated();
+    }
+    
+    // Appointments
+    match /appointments/{appointmentId} {
+      allow read, write: if isAuthenticated();
+    }
+
+    // Activity Logs
+    match /activity_logs/{logId} {
+      allow read, write: if isAuthenticated();
+    }
+
+    // Concerns / Disputes
+    match /concerns/{concernId} {
+      allow read, write: if isAuthenticated();
+    }
+    
+    // Notifications
+    match /notifications/{notificationId} {
+      allow read, write: if isAuthenticated();
+    }
+
+    // Rent Payments
+    match /rentPayments/{paymentId} {
+      allow read, write: if isAuthenticated();
+    }
+    match /rent_payments/{paymentId} {
+      allow read, write: if isAuthenticated();
+    }
+
+    // Ratings
+    match /ratings/{ratingId} {
+      allow read, write: if isAuthenticated();
+    }
+
+    // Condition Audits
+    match /conditionAudits/{auditId} {
+      allow read, write: if isAuthenticated();
+    }
+
+    // Collection Group: Bids
+    // Required for querying all bids by a vendor across different tickets
+    match /{path=**}/bids/{bidId} {
+      allow read, write: if isAuthenticated();
+    }
+
+    // Notification Errors
+    match /notification_errors/{errorId} {
+      allow read: if isAuthenticated() && resource.data.userId == request.auth.uid;
+    }
+  }
+}

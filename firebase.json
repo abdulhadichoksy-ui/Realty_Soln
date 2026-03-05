@@ -1,0 +1,59 @@
+{
+    "flutter": {
+        "platforms": {
+            "android": {
+                "default": {
+                    "projectId": "first-project-cd1e4",
+                    "appId": "1:303156446991:android:91c87ad800c469d141a07a",
+                    "fileOutput": "android/app/google-services.json"
+                }
+            },
+            "ios": {
+                "default": {
+                    "projectId": "first-project-cd1e4",
+                    "appId": "1:303156446991:ios:3955e69a1cf2f5a641a07a",
+                    "uploadDebugSymbols": false,
+                    "fileOutput": "ios/Runner/GoogleService-Info.plist"
+                }
+            },
+            "macos": {
+                "default": {
+                    "projectId": "first-project-cd1e4",
+                    "appId": "1:303156446991:ios:3955e69a1cf2f5a641a07a",
+                    "uploadDebugSymbols": false,
+                    "fileOutput": "macos/Runner/GoogleService-Info.plist"
+                }
+            },
+            "dart": {
+                "lib/firebase_options.dart": {
+                    "projectId": "first-project-cd1e4",
+                    "configurations": {
+                        "android": "1:303156446991:android:91c87ad800c469d141a07a",
+                        "ios": "1:303156446991:ios:3955e69a1cf2f5a641a07a",
+                        "macos": "1:303156446991:ios:3955e69a1cf2f5a641a07a",
+                        "web": "1:303156446991:web:4a0b91704126b8a141a07a",
+                        "windows": "1:303156446991:web:25f654edc45a6d3e41a07a"
+                    }
+                }
+            }
+        }
+    },
+    "firestore": {
+        "rules": "firestore.rules",
+        "indexes": "firestore.indexes.json"
+    },
+    "functions": [
+        {
+            "source": "functions",
+            "codebase": "default",
+            "disallowLegacyRuntimeConfig": true,
+            "ignore": [
+                "node_modules",
+                ".git",
+                "firebase-debug.log",
+                "firebase-debug.*.log",
+                "*.local"
+            ]
+        }
+    ]
+}

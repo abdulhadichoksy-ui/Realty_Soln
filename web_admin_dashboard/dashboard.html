@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RealtySoln Admin | Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <link rel="icon" type="image/svg+xml"
+        href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%230F172A'/%3E%3Cpath d='M16 8L8 16V24H24V16L16 8Z' stroke='white' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E">
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-storage.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-functions.js"></script>
+</head>
+
+<body>
+    <div class="dashboard-layout">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <svg width="24" height="24" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <rect width="32" height="32" rx="4" fill="#0F172A" />
+                        <path d="M16 8L8 16V24H24V16L16 8Z" stroke="white" stroke-width="2" stroke-linejoin="round" />
+                    </svg>
+                    <span>RealtySoln</span>
+                </div>
+            </div>
+
+            <ul class="nav-menu">
+                <li class="nav-item">
+                    <a href="#overview" class="nav-link active">
+                        <i class="fa-solid fa-chart-pie"></i>
+                        <span>Overview</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#renewals" class="nav-link">
+                        <i class="fa-solid fa-file-contract"></i>
+                        <span>Rent Renewals</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#users" class="nav-link">
+                        <i class="fa-solid fa-users"></i>
+                        <span>User Management</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#properties" class="nav-link">
+                        <i class="fa-solid fa-building"></i>
+                        <span>Properties</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#approvals" class="nav-link">
+                        <i class="fa-solid fa-user-check"></i>
+                        <span>Approvals</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#disputes" class="nav-link">
+                        <i class="fa-solid fa-gavel"></i>
+                        <span>Disputes</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#activity" class="nav-link">
+                        <i class="fa-solid fa-list-ul"></i>
+                        <span>Activity Log</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#broadcast" class="nav-link">
+                        <i class="fa-solid fa-bullhorn"></i>
+                        <span>Broadcast</span>
+                    </a>
+                </li>
+            </ul>
+
+            <div class="user-profile">
+                <div class="user-avatar">A</div>
+                <div class="user-info">
+                    <div class="user-name">Admin User</div>
+                    <div class="user-role">Super Admin</div>
+                </div>
+                <button id="logoutBtn" class="action-btn" title="Logout">
+                    <i class="fa-solid fa-sign-out-alt"></i>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Overview Section -->
+            <section id="overview-section" class="section-content active">
+                <header class="page-header">
+                    <h1 class="page-title">Dashboard Overview</h1>
+                </header>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-info">
+                            <h3>Total Users</h3>
+                            <div class="stat-value" id="total-users">--</div>
+                        </div>
+                        <div class="stat-icon icon-blue">
+                            <i class="fa-solid fa-users"></i>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-info">
+                            <h3>Pending Renewals</h3>
+                            <div class="stat-value" id="pending-renewals">--</div>
+                        </div>
+                        <div class="stat-icon icon-orange">
+                            <i class="fa-solid fa-file-signature"></i>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-info">
+                            <h3>Total Properties</h3>
+                            <div class="stat-value" id="total-properties">--</div>
+                        </div>
+                        <div class="stat-icon icon-green">
+                            <i class="fa-solid fa-building"></i>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-info">
+                            <h3>Open Tickets</h3>
+                            <div class="stat-value" id="open-tickets">--</div>
+                        </div>
+                        <div class="stat-icon icon-red">
+                            <i class="fa-solid fa-exclamation-circle"></i>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-info">
+                            <h3>Revenue (MTD)</h3>
+                            <div class="stat-value" id="revenue-mtd">--</div>
+                        </div>
+                        <div class="stat-icon icon-purple">
+                            <i class="fa-solid fa-chart-line"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Activity or Other Widgets -->
+                <div class="overview-widgets">
+
+                    <!-- Recent Activity Feed -->
+                    <div class="widget-card">
+                        <div class="widget-header">
+                            <div class="widget-title">
+                                <i class="fa-solid fa-bolt" style="color:#6366f1;"></i>
+                                Live Activity Feed
+                            </div>
+                            <button onclick="loadOverviewActivity()" class="action-btn" style="font-size:0.75rem;">
+                                <i class="fa-solid fa-sync"></i> Refresh
+                            </button>
+                        </div>
+                        <div id="overview-activity-feed" class="activity-feed">
+                            <div class="text-center text-slate-400 py-6">Loading activity...</div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Actions + System Health -->
+                    <div style="display:flex; flex-direction:column; gap:1rem;">
+
+                        <!-- Pending Items -->
+                        <div class="widget-card">
+                            <div class="widget-header" style="margin-bottom:0.75rem;">
+                                <div class="widget-title">
+                                    <i class="fa-solid fa-triangle-exclamation" style="color:#f59e0b;"></i>
+                                    Needs Attention
+                                </div>
+                            </div>
+                            <div id="pending-items-list" style="display:flex; flex-direction:column; gap:0.375rem;">
+                                <div style="font-size:0.8rem; color:#94a3b8; text-align:center; padding:0.5rem 0;">
+                                    Loading...</div>
+                            </div>
+                        </div>
+
+                        <!-- System Status -->
+                        <div class="widget-card">
+                            <div class="widget-header" style="margin-bottom:0.75rem;">
+                                <div class="widget-title">
+                                    <i class="fa-solid fa-server" style="color:#10b981;"></i>
+                                    System Status
+                                </div>
+                            </div>
+                            <div style="display:flex; flex-direction:column; gap:0.5rem;">
+                                <div class="status-row">
+                                    <span class="status-dot green"></span>
+                                    <span class="status-label">Firebase Auth</span>
+                                    <span class="status-value">Online</span>
+                                </div>
+                                <div class="status-row">
+                                    <span class="status-dot green"></span>
+                                    <span class="status-label">Firestore DB</span>
+                                    <span class="status-value">Online</span>
+                                </div>
+                                <div class="status-row">
+                                    <span class="status-dot green"></span>
+                                    <span class="status-label">Cloud Functions</span>
+                                    <span class="status-value">Online</span>
+                                </div>
+                                <div class="status-row">
+                                    <span class="status-dot green"></span>
+                                    <span class="status-label">FCM Notifications</span>
+                                    <span class="status-value">Online</span>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </section>
+
+            <!-- Renewals Section -->
+            <section id="renewals-section" class="section-content">
+                <header class="page-header">
+                    <h1 class="page-title">Rent Renewal Requests</h1>
+                </header>
+
+                <div class="table-container">
+                    <div class="table-header">
+                        <h2 class="table-title">Pending Approvals</h2>
+                        <button onclick="loadRenewals()" class="action-btn"><i class="fa-solid fa-sync"></i>
+                            Refresh</button>
+                    </div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Property</th>
+                                <th>Landlord Email</th>
+                                <th>Current Rent</th>
+                                <th>New Rent</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="renewals-table-body">
+                            <!-- Populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Users Section -->
+            <section id="users-section" class="section-content">
+                <header class="page-header">
+                    <h1 class="page-title">User Management</h1>
+                </header>
+
+                <div class="table-container">
+                    <div class="table-header">
+                        <h2 class="table-title">All Users</h2>
+                        <div style="display: flex; gap: 0.5rem;">
+                            <button onclick="openCreateUserModal()" class="action-btn text-green-600 hover:bg-green-50">
+                                <i class="fa-solid fa-plus"></i> Add User
+                            </button>
+                            <button onclick="loadUsers()" class="action-btn"><i class="fa-solid fa-sync"></i>
+                                Refresh</button>
+                        </div>
+                    </div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>User</th>
+                                <th>Role</th>
+                                <th>Phone</th>
+                                <th>Joined</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="users-table-body">
+                            <!-- Populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Create User Modal -->
+            <div id="createUserModal" class="modal hidden">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h2>Create New User</h2>
+                        <button onclick="closeCreateUserModal()" class="close-btn">&times;</button>
+                    </div>
+                    <form id="createUserForm">
+                        <div class="form-group">
+                            <label class="form-label">Full Name</label>
+                            <input type="text" id="newUserName" class="form-input" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Email</label>
+                            <input type="email" id="newUserEmail" class="form-input" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Role</label>
+                            <select id="newUserRole" class="form-input" required>
+                                <option value="Admin">Admin</option>
+                                <option value="Landlord">Landlord</option>
+                                <option value="Tenant">Tenant</option>
+                                <option value="Vendor">Vendor</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Password</label>
+                            <input type="password" id="newUserPassword" class="form-input" required minlength="6">
+                        </div>
+
+                        <!-- Role Specific Fields ( Simplified for now ) -->
+                        <div id="tenantFields" class="hidden">
+                            <div class="form-group">
+                                <label class="form-label">Landlord Email (Link)</label>
+                                <input type="email" id="tenantLandlordEmail" class="form-input"
+                                    placeholder="landlord@example.com">
+                            </div>
+                        </div>
+
+                        <div id="vendorFields" class="hidden">
+                            <div class="form-group">
+                                <label class="form-label">Vendor Type</label>
+                                <select id="vendorType" class="form-input">
+                                    <option value="In-house">In-house</option>
+                                    <option value="Third-party">Third-party</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Specialization</label>
+                                <select id="vendorSpecialization" class="form-input">
+                                    <option value="General">General</option>
+                                    <option value="Plumber">Plumber</option>
+                                    <option value="Electrician">Electrician</option>
+                                    <option value="HVAC Technician">HVAC Technician</option>
+                                    <option value="Handyman">Handyman</option>
+                                    <option value="Cleaner">Cleaner</option>
+                                    <option value="Security Specialist">Security Specialist</option>
+                                    <option value="Painter">Painter</option>
+                                    <option value="Pest Control">Pest Control</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="modal-footer">
+                            <button type="button" onclick="closeCreateUserModal()" class="action-btn">Cancel</button>
+                            <button type="submit" class="btn-primary">Create User</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Properties Section -->
+            <section id="properties-section" class="section-content">
+                <header class="page-header">
+                    <h1 class="page-title">Properties</h1>
+                </header>
+                <div class="table-container">
+                    <div class="table-header">
+                        <h2 class="table-title">All Properties</h2>
+                        <button onclick="loadProperties()" class="action-btn"><i class="fa-solid fa-sync"></i>
+                            Refresh</button>
+                    </div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Property</th>
+                                <th>Landlord</th>
+                                <th>Type</th>
+                                <th>Location</th>
+                                <th>Status</th>
+                                <th>Price</th>
+                            </tr>
+                        </thead>
+                        <tbody id="properties-table-body">
+                            <!-- Populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Tenancy Approvals Section -->
+            <section id="approvals-section" class="section-content">
+                <header class="page-header">
+                    <h1 class="page-title">Tenancy Approvals</h1>
+                </header>
+                <div class="table-container">
+                    <div class="table-header">
+                        <h2 class="table-title">Pending Requests</h2>
+                        <button onclick="loadTenancyApprovals()" class="action-btn"><i class="fa-solid fa-sync"></i>
+                            Refresh</button>
+                    </div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Property</th>
+                                <th>Tenant</th>
+                                <th>Requested</th>
+                                <th>Contract</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="approvals-table-body">
+                            <!-- Populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Disputes Section -->
+            <section id="disputes-section" class="section-content">
+                <header class="page-header">
+                    <h1 class="page-title">Dispute Resolution</h1>
+                </header>
+                <div class="table-container">
+                    <div class="table-header">
+                        <h2 class="table-title">Open Disputes</h2>
+                        <button onclick="loadDisputes()" class="action-btn"><i class="fa-solid fa-sync"></i>
+                            Refresh</button>
+                    </div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Issue</th>
+                                <th>Raised By</th>
+                                <th>Date</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="disputes-table-body">
+                            <!-- Populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Activity Log Section -->
+            <section id="activity-section" class="section-content">
+                <header class="page-header">
+                    <h1 class="page-title">System Activity Log</h1>
+                </header>
+                <div class="table-container terminal-container">
+                    <div class="table-header" style="border-bottom: 1px solid #334155;">
+                        <h2 class="table-title" style="color: #e2e8f0;">Recent Activity</h2>
+                        <button onclick="loadActivityLogs()" class="action-btn"
+                            style="background: rgba(255,255,255,0.1); color: #e2e8f0;"><i class="fa-solid fa-sync"></i>
+                            Refresh</button>
+                    </div>
+                    <table class="terminal-table">
+                        <thead>
+                            <tr>
+                                <th>Action</th>
+                                <th>User</th>
+                                <th>Details</th>
+                                <th>Time</th>
+                            </tr>
+                        </thead>
+                        <tbody id="activity-table-body">
+                            <!-- Populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Broadcast Section -->
+            <section id="broadcast-section" class="section-content">
+                <header class="page-header">
+                    <h1 class="page-title">Broadcast Notifications</h1>
+                </header>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- Compose Card -->
+                    <div class="bg-white p-6 rounded-lg shadow-sm border border-slate-200">
+                        <h2 class="text-lg font-semibold text-slate-800 mb-4">Compose</h2>
+                        <form id="broadcastForm">
+                            <div class="form-group mb-4">
+                                <label class="block text-sm font-medium text-slate-700 mb-2">Audience</label>
+                                <select id="broadcastAudience" class="form-input w-full" required>
+                                    <option value="all">All Users</option>
+                                    <option value="Tenant">Tenants</option>
+                                    <option value="Landlord">Landlords</option>
+                                    <option value="Vendor">Vendors</option>
+                                </select>
+                            </div>
+                            <div class="form-group mb-4">
+                                <label class="block text-sm font-medium text-slate-700 mb-2">Title</label>
+                                <input type="text" id="broadcastTitle" class="form-input w-full"
+                                    placeholder="Notification Title" required>
+                            </div>
+                            <div class="form-group mb-4">
+                                <label class="block text-sm font-medium text-slate-700 mb-2">Message</label>
+                                <textarea id="broadcastMessage" class="form-input w-full" rows="4"
+                                    placeholder="Type your message..." required></textarea>
+                            </div>
+                            <button type="submit"
+                                class="btn-primary w-full py-2 flex justify-center items-center gap-2">
+                                <i class="fa-solid fa-paper-plane"></i> Send Broadcast
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- History Table -->
+                    <div class="lg:col-span-2 bg-white rounded-lg shadow-sm border border-slate-200 overflow-hidden">
+                        <div class="p-6 border-b border-slate-100 flex justify-content-between items-center">
+                            <h2 class="text-lg font-semibold text-slate-800">Recent Broadcasts</h2>
+                            <button onclick="loadBroadcastHistory()" class="action-btn"><i class="fa-solid fa-sync"></i>
+                                Refresh</button>
+                        </div>
+                        <div class="table-container p-0 shadow-none border-0" style="margin: 0;">
+                            <table class="w-full text-left">
+                                <thead class="bg-slate-50 border-b border-slate-200">
+                                    <tr>
+                                        <th class="px-6 py-3 text-xs font-semibold text-slate-500 uppercase">Title</th>
+                                        <th class="px-6 py-3 text-xs font-semibold text-slate-500 uppercase">Audience
+                                        </th>
+                                        <th class="px-6 py-3 text-xs font-semibold text-slate-500 uppercase">Sent At
+                                        </th>
+                                        <th class="px-6 py-3 text-xs font-semibold text-slate-500 uppercase">Recipients
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody id="broadcast-table-body">
+                                    <!-- Populated by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- User Details Section -->
+            <section id="user-details-section" class="section-content">
+                <header class="page-header flex items-center gap-4">
+                    <div class="flex items-center gap-4">
+                        <button onclick="closeUserDetails()" class="action-btn text-slate-500 hover:text-slate-700">
+                            <i class="fa-solid fa-arrow-left"></i> Back
+                        </button>
+                        <h1 class="page-title m-0">User Details</h1>
+                    </div>
+                </header>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- Sidebar: Profile Card -->
+                    <div class="bg-white p-6 rounded-lg shadow-sm border border-slate-200 h-fit">
+                        <div class="flex flex-col items-center text-center">
+                            <div class="rounded-lg text-3xl font-bold mb-4" id="detail-user-avatar"
+                                style="width: 96px; height: 96px; background: linear-gradient(135deg, #60A5FA, #3B82F6); color: white; box-shadow: 0 2px 8px rgba(59, 130, 246, 0.2); display: flex; align-items: center; justify-content: center;">
+                                U
+                            </div>
+                            <h2 class="text-xl font-bold text-slate-900" id="detail-user-name">User Name</h2>
+                            <p class="text-slate-500 text-sm" id="detail-user-email">email@example.com</p>
+
+                            <div class="flex gap-2 mt-4">
+                                <span
+                                    class="px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 uppercase"
+                                    id="detail-user-role">Role</span>
+                                <span
+                                    class="px-3 py-1 rounded-full text-xs font-semibold bg-orange-100 text-orange-700 uppercase"
+                                    id="detail-user-status">Pending</span>
+                            </div>
+
+                            <div class="w-full mt-6 pt-6 border-t border-slate-100 grid grid-cols-1 gap-2">
+                                <button id="approve-user-btn" onclick="toggleUserStatus()"
+                                    class="action-btn w-full justify-center text-green-600 hover:bg-green-50">
+                                    <i class="fa-solid fa-check-circle"></i> Approve User
+                                </button>
+                                <button id="delete-user-btn"
+                                    onclick="deleteUser(currentUserId, document.getElementById('detail-user-name').innerText, document.getElementById('detail-user-email').innerText)"
+                                    class="action-btn w-full justify-center text-red-600 hover:bg-red-50">
+                                    <i class="fa-solid fa-trash"></i> Delete User
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="mt-6 pt-6 border-t border-slate-100">
+                            <h3 class="text-sm font-semibold text-slate-900 mb-3">Contact Info</h3>
+                            <div class="flex items-center gap-3 text-sm text-slate-600 mb-2">
+                                <i class="fa-solid fa-phone w-4 text-center"></i>
+                                <span id="detail-user-phone">N/A</span>
+                            </div>
+                            <div class="flex items-center gap-3 text-sm text-slate-600">
+                                <i class="fa-solid fa-calendar w-4 text-center"></i>
+                                <span id="detail-user-joined">N/A</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Main Content: Tabs -->
+                    <div class="lg:col-span-2">
+                        <!-- Tabs Header -->
+                        <div class="bg-white rounded-t-lg border-b border-slate-200 flex">
+                            <button onclick="switchTab('documents')" class="tab-btn active" id="tab-btn-documents">
+                                <i class="fa-solid fa-folder"></i> Documents
+                            </button>
+                            <button onclick="switchTab('properties')" class="tab-btn" id="tab-btn-properties">
+                                <i class="fa-solid fa-building"></i> Properties
+                            </button>
+                            <button onclick="switchTab('activity')" class="tab-btn" id="tab-btn-activity">
+                                <i class="fa-solid fa-list-ul"></i> Activity
+                            </button>
+                        </div>
+
+                        <!-- Tab Content -->
+                        <div
+                            class="bg-white rounded-b-lg shadow-sm border border-slate-200 border-t-0 p-6 min-h-[400px]">
+
+                            <!-- Documents Tab -->
+                            <div id="tab-content-documents" class="tab-content active">
+                                <div class="flex justify-content-between items-center mb-4">
+                                    <h3 class="table-title">Uploaded Documents</h3>
+                                    <button id="upload-doc-btn" onclick="openUploadModal()"
+                                        class="action-btn text-blue-600 hover:bg-blue-50">
+                                        <i class="fa-solid fa-cloud-upload-alt"></i> Upload Document
+                                    </button>
+                                </div>
+                                <div id="documents-list" class="grid grid-cols-1 gap-3">
+                                    <!-- Populated by JS -->
+                                    <div class="text-center text-slate-400 py-10">Loading...</div>
+                                </div>
+                            </div>
+
+                            <!-- Properties Tab -->
+                            <div id="tab-content-properties" class="tab-content hidden">
+                                <div class="flex justify-content-between items-center mb-4">
+                                    <h3 class="table-title">Linked Properties</h3>
+                                    <button id="add-property-to-user-btn" onclick="openAddPropertyModal(true)"
+                                        class="action-btn text-green-600 hover:bg-green-50">
+                                        <i class="fa-solid fa-plus"></i> Add/Link Property
+                                    </button>
+                                </div>
+                                <div id="user-properties-list" class="grid grid-cols-1 gap-3">
+                                    <!-- Populated by JS -->
+                                    <div class="text-center text-slate-400 py-10">Loading...</div>
+                                </div>
+                            </div>
+
+                            <!-- Activity Tab -->
+                            <div id="tab-content-activity" class="tab-content hidden">
+                                <div class="flex justify-content-between items-center mb-4">
+                                    <h3 class="table-title">User Activity</h3>
+                                </div>
+                                <div class="table-container p-0 shadow-none border-0" style="margin: 0;">
+                                    <table class="w-full text-left">
+                                        <thead class="bg-slate-50 border-b border-slate-200">
+                                            <tr>
+                                                <th class="px-4 py-2 text-xs font-semibold text-slate-500 uppercase">
+                                                    Action</th>
+                                                <th class="px-4 py-2 text-xs font-semibold text-slate-500 uppercase">
+                                                    Time</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="user-activity-table-body">
+                                            <!-- Populated by JS -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+
+
+            <!-- Property Details Modal -->
+            <div id="propertyDetailsModal" class="modal hidden">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h2 id="detailsModalTitle">Property Details</h2>
+                        <button onclick="closePropertyDetailsModal()" class="close-btn">&times;</button>
+                    </div>
+                    <div class="space-y-4">
+                        <div id="property-details-content" class="grid grid-cols-1 gap-4">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button onclick="closePropertyDetailsModal()" class="action-btn">Close</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Add Property Modal -->
+            <div id="addPropertyModal" class="modal hidden">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h2 id="propertyModalTitle">Add New Property</h2>
+                        <button onclick="closeAddPropertyModal()" class="close-btn">&times;</button>
+                    </div>
+                    <form id="addPropertyForm">
+                        <div id="tenantPropertyLinkSection" class="hidden">
+                            <div class="form-group">
+                                <label class="form-label">Select Available Property</label>
+                                <select id="linkPropertySelect" class="form-input">
+                                    <!-- Populated by JS -->
+                                </select>
+                            </div>
+                            <p class="text-xs text-slate-500 mb-4">Select an available property to link to this tenant.
+                            </p>
+                        </div>
+
+                        <div id="landlordPropertyCreateSection">
+                            <div class="mb-6">
+                                <div class="grid grid-cols-2 gap-4">
+                                    <div class="form-group">
+                                        <label class="form-label">Map Coordinates (Lat,Lng)</label>
+                                        <input type="text" id="propLocation" class="form-input"
+                                            placeholder="e.g. 25.2048, 55.2708">
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">Location Address / Area</label>
+                                        <input type="text" id="propArea" class="form-input"
+                                            placeholder="e.g. Downtown Dubai">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">Property Name / Building</label>
+                                <input type="text" id="propName" class="form-input"
+                                    placeholder="e.g. Marina Apartment 101" required>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-4">
+                                <div class="form-group">
+                                    <label class="form-label">Property Type</label>
+                                    <select id="propType" class="form-input" required>
+                                        <option value="Apartment">Apartment</option>
+                                        <option value="Villa">Villa</option>
+                                        <option value="Penthouse">Penthouse</option>
+                                        <option value="Studio">Studio</option>
+                                        <option value="Townhouse">Townhouse</option>
+                                        <option value="Office">Office</option>
+                                        <option value="Retail">Retail</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Unit / Flat Number</label>
+                                    <input type="text" id="propUnitNumber" class="form-input" placeholder="e.g. 101"
+                                        required>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-4">
+                                <div class="form-group">
+                                    <label class="form-label">Bedrooms</label>
+                                    <input type="number" id="propBeds" class="form-input" value="1" min="0" required>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Bathrooms</label>
+                                    <input type="number" id="propBaths" class="form-input" value="1" min="0" required>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-4">
+                                <div class="form-group">
+                                    <label class="form-label">Unit Size (sqft)</label>
+                                    <input type="text" id="propArea" class="form-input" placeholder="e.g. 1200 sqft"
+                                        required>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Floor Number</label>
+                                    <input type="text" id="propFloorNumber" class="form-input"
+                                        placeholder="e.g. 5th Floor">
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">Street Name</label>
+                                <input type="text" id="propStreetName" class="form-input"
+                                    placeholder="e.g. King Salman Bin Abdulaziz Al Saud St" required>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-4">
+                                <div class="form-group">
+                                    <label class="form-label">Annual Rent (AED)</label>
+                                    <input type="number" id="propRent" class="form-input" placeholder="60000" required>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">Location Address / Coordinates</label>
+                                <input type="text" id="propLocation" class="form-input"
+                                    placeholder="Paste coordinates or address">
+                            </div>
+                        </div>
+
+                        <div class="modal-footer">
+                            <button type="button" onclick="closeAddPropertyModal()" class="action-btn">Cancel</button>
+                            <button type="submit" class="btn-primary" id="savePropertyBtn">Save Property</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Upload Document Modal -->
+            <div id="uploadDocumentModal" class="modal hidden">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h2>Upload Document</h2>
+                        <button onclick="closeUploadModal()" class="close-btn">&times;</button>
+                    </div>
+                    <form id="uploadDocumentForm">
+                        <input type="file" id="docFileInput" class="hidden" onchange="handleFileSelect(event)">
+
+                        <div class="form-group">
+                            <label class="form-label">Document File</label>
+                            <div class="flex items-center gap-2">
+                                <button type="button" onclick="document.getElementById('docFileInput').click()"
+                                    class="action-btn">
+                                    <i class="fa-solid fa-file-import"></i> Choose File
+                                </button>
+                                <span id="selected-file-name" class="text-sm text-slate-500 italic">No file
+                                    selected</span>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Document Display Name</label>
+                            <input type="text" id="uploadDocName" class="form-input"
+                                placeholder="e.g. Tenancy Contract 2024" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Category</label>
+                            <select id="uploadDocCategory" class="form-input" required
+                                onchange="toggleCustomTagInput()">
+                                <option value="Tenancy Contract">Tenancy Contract</option>
+                                <option value="Ejari">Ejari</option>
+                                <option value="Emirates ID (EID)">Emirates ID (EID)</option>
+                                <option value="Passport">Passport</option>
+                                <option value="Trade License">Trade License</option>
+                                <option value="Receipt">Receipt</option>
+                                <option value="Maintenance Record">Maintenance Record</option>
+                                <option value="Legal">Legal</option>
+                                <option value="Other">Other (Custom Tag)</option>
+                            </select>
+                        </div>
+
+                        <div id="customTagGroup" class="form-group hidden">
+                            <label class="form-label">Custom Tag Name</label>
+                            <input type="text" id="uploadCustomTag" class="form-input"
+                                placeholder="e.g. Utility Bill, NOC">
+                        </div>
+
+                        <div class="modal-footer">
+                            <button type="button" onclick="closeUploadModal()" class="action-btn">Cancel</button>
+                            <button type="submit" class="btn-primary" id="startUploadBtn">Start Upload</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- Scripts -->
+    <script src="firebase-config.js"></script>
+    <script src="script.js"></script>
+</body>
+
+</html>

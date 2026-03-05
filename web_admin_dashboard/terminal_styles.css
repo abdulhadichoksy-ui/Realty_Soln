@@ -1,0 +1,89 @@
+/* Terminal / Console Style for Activity Log */
+.terminal-container {
+    background-color: #0F172A;
+    /* Deep Navy/Black background */
+    border: 1px solid #334155;
+    font-family: 'Courier New', Courier, monospace;
+    /* Monospace font */
+    border-radius: 6px;
+    /* Slightly rounded corners */
+}
+
+.terminal-container .table-header {
+    background-color: #1E293B;
+    /* Slightly lighter header */
+    border-bottom: 1px solid #334155;
+    padding: 0.75rem 1rem;
+}
+
+.terminal-container .table-title {
+    color: #38BDF8;
+    /* Sky Blue for title (like a directory path) */
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 0.9rem;
+    text-transform: lowercase;
+}
+
+.terminal-container .action-btn {
+    background-color: transparent;
+    border: 1px solid #334155;
+    color: #94A3B8;
+    font-family: 'Courier New', Courier, monospace;
+}
+
+.terminal-container .action-btn:hover {
+    background-color: #334155;
+    color: #F8FAFC;
+    border-color: #475569;
+}
+
+.terminal-container table {
+    width: 100%;
+}
+
+.terminal-container th {
+    background-color: #0F172A;
+    color: #64748B;
+    /* Slate-500 for headers */
+    border-bottom: 1px solid #334155;
+    font-family: 'Courier New', Courier, monospace;
+    text-transform: uppercase;
+    font-size: 0.75rem;
+    letter-spacing: 0.05em;
+    padding: 0.75rem 1rem;
+}
+
+.terminal-container td {
+    background-color: #0F172A;
+    color: #E2E8F0;
+    /* Light text */
+    border-bottom: 1px solid #1E293B;
+    /* Very subtle row separator */
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 0.85rem;
+    padding: 0.6rem 1rem;
+    /* Compact padding */
+}
+
+.terminal-container tr:hover td {
+    background-color: #1E293B;
+    /* Highlight row on hover */
+    color: #38BDF8;
+    /* Turn text cyan on hover */
+    cursor: default;
+}
+
+/* Specific coloring for log details */
+.terminal-container td:nth-child(1) {
+    /* Action column */
+    color: #A3E635;
+    /* Lime green for action command */
+    font-weight: 600;
+}
+
+.terminal-container td:last-child {
+    /* Time column */
+    color: #94A3B8;
+    /* Muted slate for time */
+    font-size: 0.75rem;
+}

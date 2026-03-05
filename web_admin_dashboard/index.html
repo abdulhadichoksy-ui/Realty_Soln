@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RealtySoln Admin | Login</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <link rel="icon" type="image/svg+xml"
+        href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%230F172A'/%3E%3Cpath d='M16 8L8 16V24H24V16L16 8Z' stroke='white' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E">
+
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
+</head>
+
+<body>
+    <div class="auth-container">
+        <div class="auth-card">
+            <div class="logo">
+                <svg width="28" height="28" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="32" height="32" rx="4" fill="#0F172A" />
+                    <path d="M16 8L8 16V24H24V16L16 8Z" stroke="white" stroke-width="2" stroke-linejoin="round" />
+                </svg>
+                <span>RealtySoln</span>
+            </div>
+
+            <h1 class="auth-title">Admin Portal</h1>
+            <p class="auth-subtitle">Secure Access</p>
+
+            <form id="loginForm">
+                <div class="form-group">
+                    <label class="form-label">Email Address</label>
+                    <input type="email" id="email" class="form-input" placeholder="admin@realtysoln.com" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Password</label>
+                    <input type="password" id="password" class="form-input" placeholder="••••••••" required>
+                </div>
+
+                <div id="errorMessage" class="text-danger hidden"></div>
+
+                <button type="submit" class="btn-primary">Sign In</button>
+            </form>
+
+            <div style="margin-top: 1.5rem; border-top: 1px solid var(--border-color); padding-top: 1rem;">
+                <p style="font-size: 0.75rem; color: var(--text-secondary);">Authorized Personnel Only</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="firebase-config.js"></script>
+    <script>
+        // Login Logic
+        const loginForm = document.getElementById('loginForm');
+        const errorMessage = document.getElementById('errorMessage');
+
+        auth.onAuthStateChanged(user => {
+            if (user) {
+                // If already logged in, redirect to dashboard
+                checkAdminRole(user);
+            }
+        });
+
+        loginForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const btn = loginForm.querySelector('button');
+
+            try {
+                btn.innerHTML = 'Signing In...';
+                btn.classList.add('btn-loading');
+                errorMessage.classList.add('hidden');
+
+                const userCredential = await auth.signInWithEmailAndPassword(email, password);
+                await checkAdminRole(userCredential.user);
+
+            } catch (error) {
+                showError(error.message);
+                btn.innerHTML = 'Sign In';
+                btn.classList.remove('btn-loading');
+            }
+        });
+
+        async function checkAdminRole(user) {
+            try {
+                // Auto-provision admin for dev environment if it's the main admin email
+                if (user.email === 'admin@gmail.com') {
+                    const userDocRef = db.collection('users').doc(user.uid);
+                    const doc = await userDocRef.get();
+
+                    if (!doc.exists || doc.data().role !== 'Admin') {
+                        console.log("Provisioning admin account...");
+                        await userDocRef.set({
+                            email: user.email,
+                            role: 'Admin',
+                            fullName: 'System Admin',
+                            createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                        }, { merge: true });
+                    }
+                }
+
+                const userDoc = await db.collection('users').doc(user.uid).get();
+                if (userDoc.exists && userDoc.data().role === 'Admin') {
+                    window.location.href = 'dashboard.html';
+                } else {
+                    console.error("User role check failed:", userDoc.data());
+                    await auth.signOut();
+                    showError('Access denied. Admin privileges required.');
+                }
+            } catch (error) {
+                showError('Error verifying privileges.');
+                console.error(error);
+            }
+        }
+
+        function showError(msg) {
+            errorMessage.textContent = msg;
+            errorMessage.classList.remove('hidden');
+        }
+    </script>
+</body>
+
+</html>

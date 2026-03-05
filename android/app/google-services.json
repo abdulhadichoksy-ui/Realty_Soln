@@ -1,0 +1,54 @@
+{
+  "project_info": {
+    "project_number": "303156446991",
+    "project_id": "first-project-cd1e4",
+    "storage_bucket": "first-project-cd1e4.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:303156446991:android:d8f62127798022eb41a07a",
+        "android_client_info": {
+          "package_name": "com.example.realty_soln"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "303156446991-6m2h3cvtki7afhr0f6cnkltpvfgbujco.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.realty_soln",
+            "certificate_hash": "220ac378f06bc2e87f21993159bae24275b6f97b"
+          }
+        },
+        {
+          "client_id": "303156446991-iuphao8jrtvrfb34ns3u7vqlc3c5v0om.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDRC9RyWrD1ikbC-n6Rc2sceZVjgHFcFO4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "303156446991-iuphao8jrtvrfb34ns3u7vqlc3c5v0om.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "303156446991-bk3slg6fadlhgisutnqdg57so4gdjege.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.realtySoln"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
